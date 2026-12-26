@@ -68,7 +68,7 @@ npm run build:web
 
 ```bash
 cd android
-XCHAT_SERVER_URL="https://chat.example.com" ./gradlew assembleFriendRelease
+XCHAT_SERVER_URL="https://chat.example.com" gradle assembleFriendRelease
 ```
 
 不设置时，App 启动后使用内置本机服务器模式，可在登录页再改服务器地址。
@@ -77,8 +77,8 @@ XCHAT_SERVER_URL="https://chat.example.com" ./gradlew assembleFriendRelease
 
 ```bash
 cd android
-# 需要 JDK 17、Android SDK 33
-./gradlew assembleFriendRelease
+# 需要 JDK 17、Android SDK 33 和 Gradle 8.x（仓库不含 gradle-wrapper.jar，直接使用系统 gradle）
+gradle assembleFriendRelease
 ```
 
 - `XCHAT_KEYSTORE`、`XCHAT_KEYSTORE_PASSWORD`、`XCHAT_KEY_ALIAS`、`XCHAT_KEY_PASSWORD` 用于 release 签名；不配置时回退 debug 签名。
