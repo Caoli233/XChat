@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="night" data-ui="apple">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="XChat iOS 版，与安卓端同款界面与功能。">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="XChat">
+  <meta name="format-detection" content="telephone=no">
+  <title>XChat</title>
+  <link rel="icon" href="../icon.svg?v=4.7.0" type="image/svg+xml">
+  <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+  <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
+  <link rel="apple-touch-startup-image" href="splash.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="../styles.css?v=4.7.0">
+  <link rel="stylesheet" href="../vendor/animate-lite.css?v=4.16.0">
+  <link rel="stylesheet" href="../apple.css?v=4.17.0">
+  <script>
+    /* 兼容老 WebView（vivo 等机型）与低性能设备：补齐新 API，必要时降级重度特效 */
+    (function () {
+      if (!String.prototype.replaceAll) {
+        String.prototype.replaceAll = function (search, replacement) {
+          var target = String(this);
+          if (search instanceof RegExp) return target.replace(search, replacement);
+          return target.split(String(search)).join(String(replacement));
+        };
+      }
+      if (!Array.prototype.at) {
+        Object.defineProperty(Array.prototype, 'at', {
+          value: function (index) {
+            var len = this.length >>> 0;
+            var i = Math.trunc(Number(index) || 0);
+            if (i < 0) i += len;
+            return i < 0 || i >= len ? undefined : this[i];
+          },
+          writable: true, configurable: true
+        });
+      }
+      if (!Object.hasOwn) Object.hasOwn = function (obj, key) { return Object.prototype.hasOwnProperty.call(obj, key); };
+      if (!window.structuredClone) {
+        window.structuredClone = function (value) { return value === undefined ? value : JSON.parse(JSON.stringify(value)); };
+      }
+      if (!Promise.allSettled) {
+        Promise.allSettled = function (list) {
+          return Promise.all([].map.call(list, function (p) {
+            return Promise.resolve(p).then(function (v) { return { status: 'fulfilled', value: v }; },
+              function (e) { return { status: 'rejected', reason: e }; });
+          }));
+        };
+      }
+      if (!Promise.any) {
+        Promise.any = function (list) {
+          return new Promise(function (resolve, reject) {
+            var errors = []; var pending = 0; var arr = [].slice.call(list);
+            if (!arr.length) return reject(new Error('AggregateError'));
+            arr.forEach(function (p, i) {
+              pending++;
+              Promise.resolve(p).then(resolve, function (e) { errors[i] = e; if (--pending === 0) reject(new Error('AggregateError')); });
+            });
+          });
+        };
+      }
+      try {
+        if (!crypto.randomUUID) {
+          crypto.randomUUID = function () {
+            var b = crypto.getRandomValues(new Uint8Array(16));
+            b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+            var h = [].map.call(b, function (n) { return n.toString(16).padStart(2, '0'); }).join('');
+            return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
+          };
+        }
+      } catch (error) {}
+      if (!window.requestIdleCallback) {
+        window.requestIdleCallback = function (fn) { return setTimeout(function () { fn({ timeRemaining: function () { return 16; }, didTimeout: false }); }, 16); };
+        window.cancelIdleCallback = function (id) { clearTimeout(id); };
+      }
+      var ua = navigator.userAgent || '';
+      var match = ua.match(/Chrome\/(\d+)/);
+      var chromeVersion = match ? Number(match[1]) : 0;
+      var lite = Boolean((chromeVersion && chromeVersion < 90) ||
+        (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
+        (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4));
+      var root = document.documentElement;
+      if (lite) root.classList.add('lite-ui');
+      try {
+        var __acc = localStorage.getItem('xxp.accent') || 'sakura';
+        if (!/^(sakura|ocean|aurora|sunset|graphite|champagne)$/.test(__acc)) __acc = 'sakura';
+        root.dataset.accent = __acc;
+      } catch (error) { root.dataset.accent = 'sakura'; }
+      if (window.XingxingNative) root.classList.add('native-shell');
+      /* 4.9.9：按内核版本补布局兜底（老内核没有 flex gap / inset / dvh / 毛玻璃） */
+      /* 4.15.16 锁定深色：无论历史存储是什么，首屏即深色，避免闪白 */
+      try {
+        root.dataset.theme = 'night';
+        localStorage.setItem('xxp.theme', JSON.stringify('night'));
+        var __mt = document.querySelector('meta[name="theme-color"]');
+        if (__mt) __mt.setAttribute('content', '#000000');
+      } catch (e) {}
+      var lacksGap = !chromeVersion || chromeVersion < 84;
+      var lacksInset = !chromeVersion || chromeVersion < 87;
+      if (lacksGap) root.classList.add('no-flex-gap');
+      if (lacksInset) root.classList.add('no-inset');
+      try {
+        var frostOk = (window.CSS && CSS.supports && (CSS.supports('backdrop-filter', 'blur(2px)') || CSS.supports('-webkit-backdrop-filter', 'blur(2px)')));
+        if (!frostOk) root.classList.add('no-frost');
+      } catch (error) { root.classList.add('no-frost'); }
+      try { if (!(window.CSS && CSS.supports && CSS.supports('height', '100dvh'))) root.classList.add('no-dvh'); } catch (error) { root.classList.add('no-dvh'); }
+    })();
+  </script>
+  <script defer src="../socket.io.min.js"></script>
+  <script defer src="../vendor/qrcode.js?v=4.7.0"></script>
+  <script defer src="../app.js?v=4.17.0"></script>
+</head>
+<body>
+  <div id="app" aria-live="polite">
+    <main class="boot-screen">
+      <div class="brand-logo brand-logo-large" aria-hidden="true">
+        <svg viewBox="0 0 512 512">
+<defs>
+  <linearGradient id="xchatBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0E121B"/><stop offset="1" stop-color="#020306"/></linearGradient>
+  <linearGradient id="xchatStar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.55" stop-color="#F4F8FF"/><stop offset="1" stop-color="#B4C4DD"/></linearGradient>
+  <radialGradient id="xchatHalo" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#4C7FE0" stop-opacity="0.22"/><stop offset="0.55" stop-color="#4C7FE0" stop-opacity="0.066"/><stop offset="1" stop-color="#4C7FE0" stop-opacity="0"/></radialGradient>
+  <linearGradient id="xchatShine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(255,255,255,.09)"/><stop offset="1" stop-color="rgba(255,255,255,0)"/></linearGradient>
+</defs>
+<rect width="512" height="512" rx="116" fill="url(#xchatBg)"/>
+<rect width="512" height="210" rx="116" fill="url(#xchatShine)"/>
+<circle cx="256" cy="236" r="165" fill="url(#xchatHalo)"/>
+<path d="M256 190 L368 124 L302 236 L368 348 L256 282 L144 348 L210 236 L144 124 Z" fill="url(#xchatStar)"/>
+      </svg>
+      </div>
+      <strong>XChat</strong>
+      <span>正在点亮你的聊天空间…</span>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="assertive"></div>
+</body>
+</html>

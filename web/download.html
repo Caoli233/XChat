@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>XChat · 下载</title>
+<meta name="description" content="XChat 下载页：安卓安装包、更新记录，以及 iPhone 添加到主屏幕的步骤。">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --primary: #0066cc; --primary-soft: rgba(0, 102, 204, .08); --ink: #1d1d1f; --muted: #6e6e73;
+    --line: #e0e0e0; --bg: #f5f5f7; --surface: #ffffff;
+    --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "SF Pro Text", -apple-system, BlinkMacSystemFont, system-ui, "PingFang SC", "Noto Sans CJK SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    font-size: 17px; line-height: 1.47; letter-spacing: -0.374px;
+    padding: 0 0 calc(28px + var(--safe-bottom)); -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 0 18px; }
+  .hero { text-align: center; padding: calc(36px + var(--safe-top)) 0 6px; }
+  .logo { width: 84px; height: 84px; border-radius: 18px; box-shadow: none; }
+  h1 { font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, system-ui, "PingFang SC", "Noto Sans CJK SC", sans-serif; font-size: 34px; font-weight: 600; line-height: 1.15; letter-spacing: -0.6px; margin: 14px 0 4px; }
+  .tagline { color: var(--muted); font-size: 17px; line-height: 1.47; margin: 0; }
+  .badge-row { display: flex; justify-content: center; gap: 8px; margin: 14px 0 0; flex-wrap: wrap; }
+  .badge { font-size: 12px; font-weight: 600; color: var(--primary); background: var(--primary-soft); border-radius: 9999px; padding: 6px 12px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 22px; margin-top: 18px; }
+  .download-btn {
+    display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+    min-height: 52px; border: 0; border-radius: 9999px; background: var(--primary); color: #fff;
+    font-size: 17px; font-weight: 600; letter-spacing: -0.2px; text-decoration: none; box-shadow: none;
+    transition: transform .14s ease, background-color .18s ease;
+  }
+  .download-btn:hover { background: #0071e3; }
+  .download-btn:active { transform: scale(.95); }
+  .download-btn svg { width: 21px; height: 21px; }
+  .meta { text-align: center; color: var(--muted); font-size: 12px; margin: 10px 0 0; }
+  .secondary-btn {
+    display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 46px;
+    margin-top: 12px; border-radius: 9999px; background: transparent; color: var(--primary);
+    border: 1px solid var(--primary); font-size: 15px; font-weight: 600; text-decoration: none;
+    transition: transform .14s ease, background-color .18s ease;
+  }
+  .secondary-btn:active { transform: scale(.95); background: var(--primary-soft); }
+  h2 { font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, system-ui, "PingFang SC", sans-serif; font-size: 21px; font-weight: 600; line-height: 1.2; letter-spacing: -0.2px; margin: 0 0 14px; }
+  .features { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; }
+  .feature { display: flex; gap: 10px; align-items: flex-start; }
+  .feature .dot { width: 32px; height: 32px; flex: 0 0 auto; border-radius: 11px; background: var(--primary-soft); color: var(--primary); display: grid; place-items: center; }
+  .feature .dot svg { width: 17px; height: 17px; }
+  .feature b { display: block; font-size: 14px; font-weight: 600; letter-spacing: -0.224px; }
+  .feature span { display: block; font-size: 12px; font-weight: 400; color: var(--muted); line-height: 1.43; margin-top: 2px; }
+  ul.notes { margin: 0; padding-left: 20px; font-size: 14px; color: var(--ink); }
+  ul.notes li { margin: 7px 0; font-weight: 400; line-height: 1.47; color: var(--ink); }
+  .steps { margin: 0; padding-left: 18px; font-size: 14px; color: var(--muted); }
+  .steps li { margin: 6px 0; line-height: 1.47; }
+  footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 24px; line-height: 1.6; }
+  a.inline { color: var(--primary); text-decoration: none; font-weight: 600; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <img class="logo" src="icon.svg" alt="XChat">
+    <h1>XChat</h1>
+    <p class="tagline">给好友用的聊天工具</p>
+    <div class="badge-row">
+      <span class="badge" id="version-badge">最新版本 v4.19.6</span>
+      <span class="badge" id="ios-badge">iOS 网页版</span>
+      <span class="badge">安卓 6.0 以上</span>
+      <span class="badge">免费使用</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <a class="download-btn" id="download-btn" href="app/xingxing-chat-latest.apk" download>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>
+      下载安卓安装包
+    </a>
+    <p class="meta" id="apk-meta">v4.19.6 · code 142</p>
+    <p class="meta">和旧版用同一张证书签名，可以直接覆盖安装</p>
+    <a class="secondary-btn" href="https://github.com/Caoli233/XChat/releases" target="_blank" rel="noopener">查看历史版本</a>
+    <a class="secondary-btn" href="./">直接用浏览器打开</a>
+  </section>
+
+  <section class="card">
+    <h2>iPhone 上怎么用</h2>
+    <p class="meta" style="margin:0 0 14px">iOS 1.1.0 · 界面和功能与安卓端一致</p>
+    <a class="download-btn" id="ios-btn" href="ios/">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3.5c-1 .9-1.6 2-1.5 3.3 1.2.1 2.4-.5 3.2-1.4.8-.9 1.3-2.1 1.1-3.3-1.1.1-2.1.6-2.8 1.4Z"/><path d="M18.8 12.6c0-2 1.6-3 1.7-3.1-.9-1.4-2.4-1.6-2.9-1.6-1.2-.1-2.4.7-3 .7-.6 0-1.6-.7-2.6-.7-1.3 0-2.6.8-3.3 2-1.4 2.4-.4 6 1 8 .7 1 1.4 2 2.5 2 1 0 1.4-.6 2.6-.6s1.5.6 2.6.6c1.1 0 1.8-1 2.4-2 .8-1.1 1.1-2.2 1.1-2.3-.1 0-2.1-.8-2.1-3Z"/></svg>
+      打开 iOS 版
+    </a>
+    <p class="meta">Safari 里点「分享」→「添加到主屏幕」<br>之后从桌面图标打开，全屏显示</p>
+    <a class="secondary-btn" href="ios/">不用添加到主屏幕，直接打开</a>
+  </section>
+
+  <section class="card">
+    <h2>功能</h2>
+    <div class="features">
+      <div class="feature"><div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3v-6a8 8 0 1 1 18-5Z"/></svg></div><div><b>单聊和群聊</b><span>拉上几个人一起聊</span></div></div>
+      <div class="feature"><div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m5 18 5-5 4 4 2-2 3 3"/></svg></div><div><b>发图片</b><span>点开就能放大看</span></div></div>
+      <div class="feature"><div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4h4l2 5-3 2a12 12 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg></div><div><b>语音通话</b><span>手机对手机直连</span></div></div>
+      <div class="feature"><div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m4 12 5 5L20 6"/></svg></div><div><b>已读回执</b><span>对方看了会显示已读</span></div></div>
+      <div class="feature"><div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m4 12 5 5L20 6"/></svg></div><div><b>引用回复</b><span>长按消息引用原话</span></div></div>
+      <div class="feature"><div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m4 12 5 5L20 6"/></svg></div><div><b>撤回与转发</b><span>发错了能收回，也能转给别人</span></div></div>
+      <div class="feature"><div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 9a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6"/><path d="M10.5 20a2 2 0 0 0 3 0"/></svg></div><div><b>横幅通知</b><span>退到后台也收得到</span></div></div>
+      <div class="feature"><div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21v-8"/><path d="M12 13c0-4-3-6-7-6 0 4 3 6 7 6Z"/><path d="M12 13c0-4 3-6 7-6 0 4-3 6-7 6Z"/></svg></div><div><b>星园</b><span>发动态、点赞、评论</span></div></div>
+      <div class="feature"><div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="m15.5 11 6-3.5v9l-6-3.5"/></svg></div><div><b>视频通话</b><span>面对面聊天，可切换镜头</span></div></div>
+      <div class="feature"><div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div><div><b>语音消息和贴纸</b><span>按住说话，也能发表情</span></div></div>
+      <div class="feature"><div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.3l6.1-.7Z"/></svg></div><div><b>发现页 · 小游戏</b><span>2048、俄罗斯方块、五子棋、双人你画我猜</span></div></div>
+      <div class="feature"><div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 15c3-6 5 4 8-2s5 5 8-2"/></svg></div><div><b>留言板</b><span>给朋友留句话，有新留言会在发现页提示</span></div></div>
+      <div class="feature"><div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 14c1 2 7 2 8 0"/><path d="M9 10h.01M15 10h.01"/></svg></div><div><b>个性装扮</b><span>主题、气泡、头像挂件、昵称特效</span></div></div>
+      <div class="feature"><div class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div><div><b>应用锁 · 悄悄话</b><span>隐私内容不发通知，还可设密码锁</span></div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>更新记录</h2>
+    <ul class="notes" id="notes">
+      <li><b>修复了一些问题</b></li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>安装提示</h2>
+    <ol class="steps">
+      <li><b>安卓</b>：点上面的按钮下载安装包。手机提示「是否允许安装未知应用」时选允许。</li>
+      <li><b>安卓</b>：第一次打开时，通知和麦克风权限都点允许，不然收不到消息，也打不了语音。</li>
+      <li><b>iPhone</b>：用 Safari 打开 iOS 版，点底部「分享」→「添加到主屏幕」→「添加」。</li>
+      <li>注册需要邀请码，找发你这个链接的人要。</li>
+    </ol>
+  </section>
+
+  <footer>
+    XChat · 仅限好友使用，请勿外传<br>
+    XChat 开源项目 · MIT License · <a class="inline" href="https://github.com/Caoli233/XChat">GitHub</a><br>
+    <a class="inline" href="./">在浏览器里打开聊天</a>　·　<a class="inline" href="./intro.html">了解XChat</a>
+  </footer>
+</main>
+<script>
+  fetch('version.json?_=' + Date.now(), { cache: 'no-store' })
+    .then((response) => response.ok ? response.json() : null)
+    .then((data) => {
+      if (!data) return;
+      const badge = document.getElementById('version-badge');
+      const meta = document.getElementById('apk-meta');
+      const button = document.getElementById('download-btn');
+      if (data.version) badge.textContent = '最新版本 v' + data.version;
+      if (data.apk) button.setAttribute('href', data.apk);
+      meta.textContent = [data.version ? 'v' + data.version : '', data.size || '', data.date ? data.date : ''].filter(Boolean).join(' · ');
+      if (Array.isArray(data.notes) && data.notes.length) {
+        document.getElementById('notes').innerHTML = data.notes
+          .map((note) => '<li>' + String(note).replace(/[<>&]/g, '') + '</li>')
+          .join('');
+      }
+    })
+    .catch(() => {});
+</script>
+</body>
+</html>

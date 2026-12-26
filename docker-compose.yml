@@ -1,0 +1,41 @@
+services:
+  chat:
+    build: .
+    container_name: xingxing-chat
+    restart: unless-stopped
+    environment:
+      # 上线前务必修改为你自己的长随机字符串：openssl rand -hex 32
+      JWT_SECRET: ${JWT_SECRET:?请先在 .env 中设置 JWT_SECRET}
+      INVITE_CODE: ${INVITE_CODE:?请先在 .env 中设置 INVITE_CODE}
+      MAX_USERS: ${MAX_USERS:-2}
+      AUTO_FRIEND: ${AUTO_FRIEND:-true}
+      DATA_DIR: /data
+    volumes:
+      - chat-data:/data
+    expose:
+      - "3000"
+    # 本机调试时可临时启用，直接访问 http://服务器IP:3000
+    # ports:
+    #   - "3000:3000"
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: xingxing-caddy
+    restart: unless-stopped
+    depends_on:
+      - chat
+    environment:
+      DOMAIN: ${DOMAIN:?请先在 .env 中设置 DOMAIN，例如 chat.example.com}
+      ACME_EMAIL: ${ACME_EMAIL:-}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  chat-data:
+  caddy-data:
+  caddy-config:

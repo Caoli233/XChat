@@ -1,0 +1,298 @@
+/* =========================================================================
+   GlassLab 3.3.0 —— 液态玻璃折射边 / 光源跟随 / 磁吸倾斜 / 聚光卡片 / 扫光按钮
+   只在支持 backdrop-filter 的 WebView 里启用；data-fx="lite" 时降级为纯静态玻璃
+   ========================================================================= */
+
+:root {
+  --gl-lx: -999px;
+  --gl-ly: -999px;
+  --gl-lit: 0;
+  --gl-edge-alpha: 0.95;
+  --gl-tilt-x: 0deg;
+  --gl-tilt-y: 0deg;
+  --gl-spot: 0;
+}
+
+/* ---------------- 1. 折射玻璃边：亮带跟着指尖/鼠标走 ---------------- */
+.gl-edge {
+  isolation: isolate;
+  transform-style: preserve-3d;
+}
+
+.gl-edge::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.2px;
+  pointer-events: none;
+  z-index: 3;
+  background:
+    radial-gradient(86px 86px at var(--gl-lx) var(--gl-ly),
+      rgba(255, 255, 255, 1) 0%,
+      rgba(232, 246, 255, .95) 18%,
+      rgba(176, 214, 255, .62) 38%,
+      rgba(150, 194, 255, .18) 58%,
+      rgba(150, 194, 255, 0) 74%),
+    linear-gradient(148deg, rgba(255, 255, 255, .30) 0%, rgba(255, 255, 255, 0) 44%, rgba(255, 255, 255, .24) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: .6;
+  transition: opacity .38s ease;
+  will-change: opacity;
+}
+
+.gl-edge.gl-lit::before { opacity: var(--gl-edge-alpha); }
+
+/* 玻璃内部的一层薄雾高光，让“透”更明显 */
+.gl-edge::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(220px 160px at var(--gl-lx) var(--gl-ly), rgba(255, 255, 255, .20) 0%, rgba(255, 255, 255, .06) 34%, rgba(255, 255, 255, 0) 66%),
+    radial-gradient(120% 80% at 12% -10%, rgba(255, 255, 255, .16) 0%, rgba(255, 255, 255, 0) 55%);
+  opacity: .9;
+  mix-blend-mode: screen;
+  transition: opacity .38s ease;
+}
+html[data-theme="cream"] .gl-edge::after,
+html[data-theme="gold"] .gl-edge::after,
+html[data-theme="sakura"] .gl-edge::after { mix-blend-mode: soft-light; opacity: .75; }
+.gl-edge > :where(*) { position: relative; z-index: 1; }
+
+/* 消息工具条已经用 ::after 画小箭头，这里只上折射边 */
+.msg-toolbar.gl-edge::after,
+.chat-ctx-bar.gl-edge::after,
+.multi-bar.gl-edge::after { display: none; }
+
+/* ---------------- 2. 磁吸 3D 倾斜 ---------------- */
+.gl-tilt {
+  transform: perspective(900px) rotateX(var(--gl-tilt-x)) rotateY(var(--gl-tilt-y)) translate3d(0, 0, 0);
+  transition: transform .5s cubic-bezier(.22, 1.2, .36, 1);
+}
+.gl-tilt.gl-tilting {
+  transition: transform .08s linear;
+  will-change: transform;
+}
+
+/* ---------------- 3. 聚光卡片 ---------------- */
+.ac-spot { position: relative; overflow: hidden; }
+.ac-spot::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(260px circle at var(--gl-lx) var(--gl-ly),
+      color-mix(in srgb, var(--lg-pill-glow) 70%, rgba(255, 255, 255, .42)) 0%,
+      transparent 62%);
+  opacity: 0;
+  transition: opacity .45s ease;
+}
+.ac-spot.gl-lit::after { opacity: .55; }
+
+/* ---------------- 4. 动画描边（个人卡） ---------------- */
+.ac-border-flow {
+  position: relative;
+}
+.ac-border-flow::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1.4px;
+  pointer-events: none;
+  z-index: 2;
+  background: linear-gradient(115deg,
+      transparent 8%,
+      rgba(255, 255, 255, .0) 18%,
+      color-mix(in srgb, var(--lg-pill-border) 90%, #ffffff) 34%,
+      rgba(255, 255, 255, .95) 44%,
+      color-mix(in srgb, var(--lg-pill-glow) 80%, #ffffff) 56%,
+      rgba(255, 255, 255, 0) 74%,
+      transparent 92%);
+  background-size: 260% 260%;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: glBorderFlow 7.5s linear infinite;
+  opacity: .9;
+}
+@keyframes glBorderFlow {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 260% 50%; }
+}
+
+/* ---------------- 5. 文字流光揭示 ---------------- */
+.ac-text-reveal {
+  background-image: linear-gradient(100deg,
+      var(--lg-text) 0%,
+      var(--lg-text) 42%,
+      rgba(255, 255, 255, 1) 50%,
+      var(--lg-text) 58%,
+      var(--lg-text) 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: acTextSweep 6.5s ease-in-out infinite;
+}
+@keyframes acTextSweep {
+  0%, 16% { background-position: 150% 0; }
+  72%, 100% { background-position: -30% 0; }
+}
+
+/* ---------------- 6. 扫光按钮 ---------------- */
+.mu-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.mu-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(105deg,
+      rgba(255, 255, 255, 0) 32%,
+      rgba(255, 255, 255, .42) 46%,
+      rgba(255, 255, 255, .86) 50%,
+      rgba(255, 255, 255, .42) 54%,
+      rgba(255, 255, 255, 0) 68%);
+  transform: translateX(-120%);
+  animation: muShimmer 4.6s cubic-bezier(.4, 0, .2, 1) infinite;
+}
+@keyframes muShimmer {
+  0%, 62% { transform: translateX(-120%); }
+  100% { transform: translateX(120%); }
+}
+
+/* ---------------- 7. 滚动进入 ---------------- */
+.gl-reveal {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0) scale(.985);
+  transition: opacity .5s ease, transform .58s cubic-bezier(.22, 1.15, .36, 1);
+  will-change: opacity, transform;
+}
+.gl-reveal.gl-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  will-change: auto;
+}
+
+/* ---------------- 8. 数字滚动 ---------------- */
+.gl-ticker { font-variant-numeric: tabular-nums; }
+
+/* ---------------- 9. 启动页流星 ---------------- */
+.plus-splash-stars {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.plus-splash-stars::before,
+.plus-splash-stars::after {
+  content: "";
+  position: absolute;
+  top: -30%;
+  width: 1.6px;
+  height: 130px;
+  border-radius: 999px;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, .95));
+  filter: drop-shadow(0 0 6px rgba(170, 210, 255, .9));
+  animation: glMeteor 3.8s linear infinite;
+}
+.plus-splash-stars::before { left: 18%; animation-delay: .2s; }
+.plus-splash-stars::after { left: 72%; animation-delay: 1.9s; height: 96px; }
+@keyframes glMeteor {
+  0% { transform: translate3d(0, 0, 0) rotate(18deg); opacity: 0; }
+  12% { opacity: 1; }
+  78% { opacity: .9; }
+  100% { transform: translate3d(120px, 130vh, 0) rotate(18deg); opacity: 0; }
+}
+
+/* ---------------- 10. 全局玻璃质感加厚（保持可读性） ---------------- */
+html[data-fx] .list-card,
+html[data-fx] .profile-info-card,
+html[data-fx] .settings-card,
+html[data-fx] .lg-profile-card {
+  box-shadow:
+    0 18px 40px rgba(2, 4, 18, .30),
+    0 2px 8px rgba(2, 4, 18, .18),
+    inset 0 1.4px 0 rgba(255, 255, 255, .58),
+    inset 0 -12px 22px -16px rgba(255, 255, 255, .42);
+}
+html[data-theme="cream"] .list-card,
+html[data-theme="gold"] .list-card,
+html[data-theme="sakura"] .list-card,
+html[data-theme="sea"] .list-card,
+html[data-theme="cream"] .profile-info-card,
+html[data-theme="gold"] .profile-info-card,
+html[data-theme="sakura"] .profile-info-card,
+html[data-theme="sea"] .profile-info-card {
+  box-shadow:
+    0 16px 34px rgba(60, 40, 20, .16),
+    0 1px 4px rgba(60, 40, 20, .10),
+    inset 0 1.4px 0 rgba(255, 255, 255, .95),
+    inset 0 -12px 22px -16px rgba(180, 150, 100, .34);
+}
+
+/* 列表项：轻量高光跟随（纯 CSS，不跑 JS） */
+html[data-fx] .list-card .list-item {
+  position: relative;
+  overflow: hidden;
+}
+html[data-fx] .list-card .list-item::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(150deg, rgba(255, 255, 255, .16) 0%, rgba(255, 255, 255, 0) 46%);
+  opacity: 0;
+  transition: opacity .22s ease;
+}
+html[data-fx] .list-card .list-item:active::after { opacity: 1; }
+
+/* 底栏自带主题描边，不再叠加白色折射边（否则浅色主题会多出一圈白边） */
+html[data-fx] .bottom-nav.gl-edge::before { display: none !important; }
+
+/* 弹层：上缘高光 + 折射 */
+html[data-fx] .sheet.gl-edge::after {
+  background:
+    radial-gradient(240px 160px at var(--gl-lx) var(--gl-ly), rgba(255, 255, 255, .18) 0%, rgba(255, 255, 255, 0) 62%),
+    linear-gradient(180deg, rgba(255, 255, 255, .22) 0%, rgba(255, 255, 255, 0) 22%);
+}
+
+/* ---------------- 11. 低动效模式 ---------------- */
+html[data-fx="lite"] .gl-edge::after,
+html[data-fx="lite"] .ac-spot::after,
+html[data-fx="lite"] .ac-border-flow::after,
+html[data-fx="lite"] .plus-splash-stars::before,
+html[data-fx="lite"] .plus-splash-stars::after,
+html[data-fx="lite"] .mu-shimmer::after,
+html[data-fx="lite"] .ac-text-reveal::after { display: none !important; }
+html[data-fx="lite"] .ac-text-reveal { -webkit-text-fill-color: var(--lg-text); background: none; animation: none; }
+html[data-theme="cream"] .gl-edge::before,
+html[data-theme="gold"] .gl-edge::before,
+html[data-theme="sakura"] .gl-edge::before { opacity: .5; }
+
+html[data-fx="lite"] .gl-edge::before { opacity: .55; }
+html[data-fx="lite"] .gl-reveal { opacity: 1; transform: none; }
+html[data-fx="lite"] .gl-tilt,
+html[data-tilt="off"] .gl-tilt { transform: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .gl-edge::before, .gl-edge::after { transition: none !important; }
+  .ac-border-flow::after, .ac-text-reveal, .mu-shimmer::after,
+  .plus-splash-stars::before, .plus-splash-stars::after { animation: none !important; }
+  .gl-reveal { opacity: 1 !important; transform: none !important; }
+}

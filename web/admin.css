@@ -1,0 +1,642 @@
+/* ============================================================
+   ADM 管理控制台 · 与 XChat 共用一套 Apple 设计系统
+   令牌全部来自 apple.css（--ap-*），不另造颜色
+   ============================================================ */
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--ap-bg);
+  color: var(--ap-ink);
+  font-family: var(--ap-font);
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+}
+
+body { padding-top: env(safe-area-inset-top, 0px); }
+
+button, input, textarea { font: inherit; color: inherit; }
+button { border: 0; background: none; cursor: pointer; }
+.hidden { display: none !important; }
+
+input, textarea {
+  width: 100%;
+  background: var(--ap-input);
+  border: 1px solid var(--ap-input-line);
+  border-radius: var(--ap-radius-md);
+  padding: 11px 13px;
+  outline: none;
+  color: var(--ap-ink);
+  transition: border-color .18s var(--ap-ease);
+}
+input:focus, textarea:focus { border-color: var(--ap-focus); }
+input::placeholder, textarea::placeholder { color: var(--ap-tertiary); }
+
+/* ---------- 登录 ---------- */
+#login {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 26px;
+  background: var(--ap-bg);
+  z-index: 30;
+  overflow-y: auto;
+}
+.brand { display: flex; align-items: center; gap: 14px; margin-bottom: 30px; }
+.brand-mark {
+  width: 58px; height: 58px;
+  border-radius: 16px;
+  background: var(--ap-tile);
+  color: var(--ap-tile-text);
+  display: grid; place-items: center;
+  font-family: var(--ap-font-display);
+  font-weight: 600; font-size: 26px;
+  letter-spacing: .5px;
+}
+.brand h1 {
+  margin: 0;
+  font-family: var(--ap-font-display);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -.4px;
+}
+.brand p { margin: 4px 0 0; color: var(--ap-secondary); font-size: 13px; }
+
+#login .field { margin-bottom: 12px; }
+#login .field input { padding: 14px 15px; font-size: 16px; }
+
+.btn-primary {
+  width: 100%;
+  background: var(--ap-action);
+  color: #fff;
+  border-radius: var(--ap-radius-md);
+  padding: 14px;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: .2px;
+  transition: filter .16s var(--ap-ease), transform .16s var(--ap-ease);
+}
+.btn-primary:active { filter: brightness(.92); transform: scale(.99); }
+.btn-primary:disabled { opacity: .5; }
+
+.btn-ghost {
+  width: 100%;
+  background: var(--ap-surface);
+  color: var(--ap-link);
+  border: 1px solid var(--ap-line);
+  border-radius: var(--ap-radius-md);
+  padding: 13px;
+  font-size: 15px;
+}
+.btn-ghost.danger { color: var(--ap-danger); }
+
+.login-links {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 18px;
+}
+.login-links button { color: var(--ap-link); font-size: 13px; }
+.login-tip {
+  margin-top: 16px;
+  color: var(--ap-tertiary);
+  font-size: 12.5px;
+  line-height: 1.55;
+  text-align: center;
+}
+
+/* ---------- 壳 ---------- */
+#app { display: flex; flex-direction: column; min-height: 100vh; }
+
+.topbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px 10px;
+}
+.topbar .who b {
+  display: block;
+  font-family: var(--ap-font-display);
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -.6px;
+}
+.topbar .who span { color: var(--ap-secondary); font-size: 12.5px; }
+.topbar .who span i { color: var(--ap-online); font-style: normal; }
+
+.icon-btn {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  background: var(--ap-fill);
+  color: var(--ap-secondary);
+  display: grid; place-items: center;
+  flex-shrink: 0;
+}
+
+main { flex: 1; padding: 2px 16px calc(92px + env(safe-area-inset-bottom, 0px)); position: relative; z-index: 1; }
+.tabpage { display: none; }
+.tabpage.active { display: block; animation: apfade .2s var(--ap-ease); }
+@keyframes apfade { from { opacity: .2; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+
+.section-title {
+  margin: 24px 4px 8px;
+  font-size: 12px;
+  letter-spacing: .4px;
+  color: var(--ap-secondary);
+  text-transform: none;
+}
+
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.stat {
+  background: var(--ap-surface);
+  border-radius: var(--ap-radius-lg);
+  padding: 16px 15px 14px;
+  border: 1px solid var(--ap-line-soft);
+}
+html[data-theme="night"] .stat { border-color: transparent; }
+.stat b {
+  display: block;
+  font-family: var(--ap-font-display);
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -.8px;
+}
+.stat span { color: var(--ap-secondary); font-size: 12.5px; }
+
+.panel {
+  background: var(--ap-surface);
+  border-radius: var(--ap-radius-lg);
+  border: 1px solid var(--ap-line-soft);
+  padding: 2px 16px;
+  overflow: hidden;
+}
+html[data-theme="night"] .panel { border-color: transparent; }
+.panel.flush { padding: 14px 16px; }
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--ap-line-soft);
+}
+.row:last-child { border-bottom: 0; }
+.row .grow { flex: 1; min-width: 0; }
+.row .grow b { display: block; font-size: 15px; font-weight: 400; }
+.row .grow span {
+  display: block;
+  color: var(--ap-secondary);
+  font-size: 12.5px;
+  margin-top: 2px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.row .end { color: var(--ap-secondary); font-size: 13px; text-align: right; flex-shrink: 0; }
+.chev::after { content: "›"; color: var(--ap-tertiary); font-size: 19px; line-height: 1; }
+
+.chip {
+  display: inline-flex !important; align-items: center !important; gap: 4px;
+  width: auto !important; height: auto !important; min-height: 0 !important;
+  padding: 1px 7px !important; line-height: 1.6 !important;
+  font-size: 11px !important; border: 0 !important;
+  border-radius: var(--ap-radius-pill);
+  font-size: 11px;
+  color: var(--ap-secondary);
+  background: var(--ap-fill);
+  border: 0;
+}
+.chip.green { color: var(--ap-success); background: rgba(52, 199, 89, .12); }
+.chip.red { color: var(--ap-danger); background: var(--ap-danger-soft); }
+.chip.amber { color: #b25000; background: rgba(255, 149, 0, .14); }
+.chip.blue { color: var(--ap-link); background: var(--ap-blue-soft); }
+
+.searchbar { display: flex; gap: 8px; margin: 12px 0 14px; }
+.searchbar input {
+  flex: 1;
+  background: var(--ap-fill);
+  border-color: transparent;
+  border-radius: var(--ap-radius-md);
+  padding: 10px 13px;
+}
+
+.seg {
+  display: flex; gap: 4px;
+  padding: 3px;
+  background: var(--ap-fill);
+  border-radius: var(--ap-radius-md);
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 12px 0;
+}
+.seg::-webkit-scrollbar { display: none; }
+.seg button {
+  flex: 0 0 auto;
+  padding: 7px 13px;
+  border-radius: 8px;
+  color: var(--ap-secondary);
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+.seg button.on {
+  background: var(--ap-surface);
+  color: var(--ap-ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .12);
+}
+html[data-theme="night"] .seg button.on { background: var(--ap-surface-2); }
+
+.user-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--ap-line-soft);
+}
+.user-row:last-child { border-bottom: 0; }
+.avatar {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: var(--ap-fill-strong);
+  color: var(--ap-ink);
+  display: grid; place-items: center;
+  font-size: 16px; font-weight: 500;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.user-row .grow { flex: 1; min-width: 0; }
+.user-row .name-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.user-row .name-line b { font-size: 15.5px; font-weight: 500; }
+.user-row .meta { display: block; margin-top: 2px; font-size: 12px; color: var(--ap-secondary); }
+.user-row .grow b .chip { margin-left: 6px; vertical-align: 1px; }
+.user-row .grow span {
+  display: block;
+  color: var(--ap-secondary);
+  font-size: 12.5px;
+  margin-top: 3px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+.msg-item { padding: 13px 0; border-bottom: 1px solid var(--ap-line-soft); }
+.msg-item:last-child { border-bottom: 0; }
+.msg-head { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--ap-secondary); }
+.msg-body { margin: 6px 0 0; font-size: 14.5px; line-height: 1.5; word-break: break-word; }
+.msg-body.locked { color: var(--ap-tertiary); }
+.msg-actions { display: flex; justify-content: flex-end; gap: 14px; margin-top: 6px; }
+.msg-actions button { color: var(--ap-link); font-size: 13px; background: transparent !important; border: 0 !important; padding: 6px 10px !important; height: auto !important; min-height: 28px !important; min-width: 52px !important; display: inline-flex !important; align-items: center; justify-content: center; line-height: 1.2 !important; border-radius: 8px; }
+.msg-actions button.danger { color: var(--ap-danger); }
+
+.adm-nav {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 60;
+  display: flex;
+  padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+  background: var(--ap-frost);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-top: .5px solid var(--ap-frost-line);
+}
+.adm-nav button {
+  flex: 1;
+  padding: 6px 0;
+  color: var(--ap-secondary);
+  font-size: 10.5px;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  border-radius: var(--ap-radius-md);
+}
+.adm-nav button svg { width: 22px; height: 22px; }
+.adm-nav button.on { color: var(--ap-link); }
+
+:root { --safe-bottom: env(safe-area-inset-bottom, 0px); }
+html[data-ui="apple"][data-theme] .sheet { padding: 16px 16px calc(24px + env(safe-area-inset-bottom, 0px)) !important; }
+
+/* ---------- 修正：apple.css 全局弹层动画会强制显示遮罩，这里复位 ---------- */
+html[data-ui="apple"][data-theme] .sheet-mask { animation: none !important; opacity: 0 !important; pointer-events: none !important; }
+html[data-ui="apple"][data-theme] .sheet-mask.open { opacity: 1 !important; pointer-events: auto !important; }
+html[data-ui="apple"][data-theme] .sheet { animation: none !important; transform: translateY(105%) !important; }
+html[data-ui="apple"][data-theme] .sheet.open { transform: none !important; }
+
+/* ---------- 弹层 ---------- */
+.sheet-mask {
+  position: fixed; inset: 0;
+  background: var(--ap-scrim);
+  z-index: 40;
+  opacity: 0; pointer-events: none;
+  transition: opacity .2s var(--ap-ease);
+}
+.sheet-mask.open { opacity: 1; pointer-events: auto; }
+.sheet {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  max-height: 88vh;
+  overflow-y: auto;
+  background: var(--ap-bg);
+  border-radius: 20px 20px 0 0;
+  padding: 10px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+  z-index: 41;
+  transform: translateY(105%);
+  transition: transform .26s var(--ap-ease);
+}
+.sheet.open { transform: none; }
+.sheet .grab {
+  width: 36px; height: 5px;
+  border-radius: 3px;
+  background: var(--ap-fill-strong);
+  margin: 0 auto 14px;
+}
+.sheet h2 {
+  margin: 0 0 4px;
+  font-family: var(--ap-font-display);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -.4px;
+}
+.sheet .sub { color: var(--ap-secondary); font-size: 12.5px; margin-bottom: 16px; }
+.sheet .panel { margin-bottom: 12px; }
+
+.kv { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.kv div {
+  background: var(--ap-surface);
+  border: 1px solid var(--ap-line-soft);
+  border-radius: var(--ap-radius-md);
+  padding: 12px 13px;
+}
+html[data-theme="night"] .kv div { border-color: transparent; }
+.kv div b { display: block; font-size: 19px; font-weight: 500; letter-spacing: -.3px; }
+.kv div span { color: var(--ap-secondary); font-size: 11.5px; }
+
+.act { display: grid; gap: 0; background: var(--ap-surface); border-radius: var(--ap-radius-lg); overflow: hidden; }
+.act button {
+  text-align: left;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--ap-line-soft);
+  font-size: 15px;
+  color: var(--ap-link);
+}
+.act button:last-child { border-bottom: 0; }
+.act button small { display: block; color: var(--ap-secondary); font-size: 11.5px; margin-top: 2px; }
+.act button.danger { color: var(--ap-danger); }
+
+.toast {
+  position: fixed;
+  left: 50%; bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 10px);
+  background: var(--ap-tile);
+  color: var(--ap-tile-text);
+  padding: 10px 18px;
+  border-radius: var(--ap-radius-pill);
+  font-size: 13px;
+  opacity: 0;
+  transition: all .2s var(--ap-ease);
+  z-index: 60;
+  max-width: 84vw;
+  text-align: center;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast.bad { background: var(--ap-danger); }
+
+.empty { color: var(--ap-tertiary); font-size: 13px; text-align: center; padding: 28px 0; }
+.foot-note { color: var(--ap-tertiary); font-size: 11.5px; line-height: 1.6; margin: 14px 4px 0; }
+
+.switch { position: relative; width: 46px; height: 28px; flex-shrink: 0; }
+.switch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; }
+.switch span {
+  position: absolute; inset: 0;
+  background: var(--ap-switch-track);
+  border-radius: 999px;
+  transition: background .2s var(--ap-ease);
+}
+.switch span::after {
+  content: "";
+  position: absolute; top: 2px; left: 2px;
+  width: 24px; height: 24px;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .18);
+  transition: transform .2s var(--ap-ease);
+}
+.switch input:checked + span { background: var(--ap-switch-on); }
+.switch input:checked + span::after { transform: translateX(18px); }
+
+.badge-dot {
+  display: inline-block;
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--ap-online);
+  margin-right: 5px;
+  vertical-align: 1px;
+}
+
+.hint-sm { font-size: 11px; color: #8a8f98; }
+
+/* ---------- 更新日志：一摞堆叠卡片（点一下展开） ---------- */
+.cl-stack {
+  padding: 6px 2px 40px;
+  /* 独立层叠上下文：卡片内部的 z-index 再大也不会盖到固定底栏上 */
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+}
+.cl-card {
+  position: relative;
+  margin-top: -16px;
+  padding: 0 18px;
+  max-height: 52px;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--ap-surface, #fff);
+  border: 1px solid var(--ap-line-soft, #f0f0f0);
+  box-shadow: 0 -2px 0 rgba(255, 255, 255, .8) inset, 0 -10px 16px rgba(0, 0, 0, .07);
+  transition: max-height .42s cubic-bezier(.22, .9, .26, 1),
+              margin-top .42s cubic-bezier(.22, .9, .26, 1),
+              margin-bottom .42s cubic-bezier(.22, .9, .26, 1),
+              box-shadow .3s ease;
+  will-change: max-height;
+}
+.cl-card:first-child { margin-top: 0; }
+html[data-theme="night"] .cl-card { border-color: transparent; box-shadow: 0 -10px 18px rgba(0, 0, 0, .5); }
+.cl-card.open {
+  max-height: 1200px;
+  margin-bottom: 18px;
+  z-index: 900 !important;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .16);
+}
+html[data-theme="night"] .cl-card.open { box-shadow: 0 18px 40px rgba(0, 0, 0, .7); }
+.cl-card.open + .cl-card { margin-top: 0; }
+
+.cl-top {
+  display: flex; align-items: center; gap: 10px;
+  height: 52px; padding-top: 6px;
+  cursor: pointer;
+}
+.cl-top b { font-size: 15.5px; letter-spacing: .2px; }
+.cl-time { color: var(--ap-tertiary); font-size: 12px; }
+.cl-chev {
+  width: 9px; height: 9px; margin-left: 2px;
+  border-right: 1.8px solid var(--ap-tertiary);
+  border-bottom: 1.8px solid var(--ap-tertiary);
+  transform: rotate(45deg) translate(-2px, -2px);
+  transition: transform .3s cubic-bezier(.22, .9, .26, 1);
+}
+.cl-card.open .cl-chev { transform: rotate(225deg) translate(-1px, -1px); }
+.cl-edit { margin-left: auto; color: var(--ap-accent); font-size: 13px; }
+
+.cl-body { padding-bottom: 18px; }
+.cl-card.open .cl-body { animation: clIn .38s cubic-bezier(.22, .9, .26, 1) both; }
+@keyframes clIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+.cl-text {
+  font-size: 13.5px; line-height: 1.58; color: var(--ap-secondary);
+  white-space: pre-wrap; word-break: break-word;
+}
+.cl-editbox textarea { min-height: 92px; resize: vertical; font-size: 13.5px; line-height: 1.55; }
+.cl-editbox .btn-ghost { margin-top: 8px; }
+
+/* ---------- 服务端更新提醒条 ---------- */
+.srv-banner {
+  position: fixed; left: 12px; right: 12px; top: calc(env(safe-area-inset-top, 0px) + 10px);
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px; border-radius: 16px;
+  background: rgba(28, 28, 30, .94); color: #fff;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .28);
+  font-size: 13.5px; line-height: 1.4;
+  z-index: 4000; opacity: 0; pointer-events: none;
+  transform: translateY(-14px);
+  transition: opacity .3s ease, transform .34s cubic-bezier(.22, .9, .26, 1);
+}
+.srv-banner.on { opacity: 1; pointer-events: auto; transform: none; }
+.srv-banner .srv-text { flex: 1; }
+.srv-banner .srv-act { color: #6fb0ff; font-weight: 600; white-space: nowrap; }
+
+/* 堆叠换卡：只给被点开的卡片一个“从下层换上来”的动效，列表顺序不变 */
+.cl-card { transform-origin: 50% 0; }
+.cl-card.swap-in { animation: clSwapIn .42s cubic-bezier(.22, .9, .26, 1) both; }
+@keyframes clSwapIn {
+  0% { transform: translateY(16px) scale(.975); opacity: .55; }
+  60% { transform: translateY(-2px) scale(1.004); opacity: 1; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+.cl-card.front { display: none; }
+
+/* ============================================================
+   Liquid Glass · ADM 同步材质（与 XChat 客户端同一套令牌）
+   Background 环境层 ▸ Glass 玻璃层 ▸ Content 内容层
+   ============================================================ */
+html[data-ui="apple"][data-theme] {
+  --lg-ambient-a: rgba(0, 122, 255, .26);
+  --lg-ambient-b: rgba(48, 209, 168, .20);
+  --lg-ambient-c: rgba(122, 110, 255, .22);
+  --lg-ambient-d: rgba(255, 138, 128, .12);
+  --lg-glass: rgba(255, 255, 255, .60);
+  --lg-glass-card: rgba(255, 255, 255, .70);
+  --lg-edge: rgba(255, 255, 255, .62);
+  --lg-rim: rgba(255, 255, 255, .90);
+  --lg-rim-dark: rgba(15, 18, 24, .06);
+}
+html[data-ui="apple"][data-theme="night"],
+html[data-ui="apple"][data-theme="dark"],
+html[data-ui="apple"][data-theme="midnight"] {
+  --lg-ambient-a: rgba(10, 132, 255, .38);
+  --lg-ambient-b: rgba(48, 209, 168, .14);
+  --lg-ambient-c: rgba(126, 116, 255, .28);
+  --lg-ambient-d: rgba(255, 100, 130, .10);
+  --lg-glass: rgba(28, 28, 30, .60);
+  --lg-glass-card: rgba(40, 40, 43, .66);
+  --lg-edge: rgba(255, 255, 255, .13);
+  --lg-rim: rgba(255, 255, 255, .24);
+  --lg-rim-dark: rgba(0, 0, 0, .55);
+}
+
+/* 02 Background：给玻璃提供可采样的模糊层级 */
+html[data-ui="apple"][data-theme] body {
+  background-image:
+    radial-gradient(46% 34% at 10% 2%, var(--lg-ambient-a), transparent 70%),
+    radial-gradient(52% 38% at 96% 14%, var(--lg-ambient-c), transparent 72%),
+    radial-gradient(64% 46% at 46% 106%, var(--lg-ambient-b), transparent 74%),
+    radial-gradient(40% 30% at 78% 62%, var(--lg-ambient-d), transparent 76%) !important;
+  background-repeat: no-repeat !important;
+  background-attachment: fixed !important;
+}
+
+/* 03/04/06 面板玻璃：底栏、顶栏、弹层 */
+html[data-ui="apple"][data-theme] .adm-nav,
+html[data-ui="apple"][data-theme] .topbar,
+html[data-ui="apple"][data-theme] .sheet,
+html[data-ui="apple"][data-theme] .searchbar {
+  background: var(--lg-glass) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(185%) brightness(1.03) !important;
+  backdrop-filter: blur(26px) saturate(185%) brightness(1.03) !important;
+  border: 1px solid var(--lg-edge) !important;
+  box-shadow:
+    0 12px 32px rgba(16, 18, 24, .12),
+    inset 0 1px 0 var(--lg-rim),
+    inset 0 -1px 0 var(--lg-rim-dark) !important;
+}
+html[data-ui="apple"][data-theme] .adm-nav {
+  border-radius: 9999px !important;
+  left: 12px !important; right: 12px !important;
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+  padding: 6px !important;
+  overflow: hidden;
+}
+html[data-ui="apple"][data-theme] .adm-nav button.on {
+  background: rgba(0, 122, 255, .12) !important;
+  color: var(--ap-link) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5);
+}
+
+/* 卡片：等效玻璃（无 blur，避免长列表掉帧） */
+html[data-ui="apple"][data-theme] .panel,
+html[data-ui="apple"][data-theme] .cards .card,
+html[data-ui="apple"][data-theme] .cl-card {
+  background: var(--lg-glass-card) !important;
+  border: 1px solid var(--lg-edge) !important;
+  box-shadow:
+    0 8px 22px rgba(16, 18, 24, .07),
+    0 0 0 .5px rgba(16, 18, 24, .05),
+    inset 0 1px 0 var(--lg-rim),
+    inset 0 -1px 0 var(--lg-rim-dark) !important;
+  border-radius: 20px !important;
+}
+/* Content 层永不参与模糊 */
+html[data-ui="apple"][data-theme] .panel *,
+html[data-ui="apple"][data-theme] .adm-nav *,
+html[data-ui="apple"][data-theme] .topbar * {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* 顶栏同样收成左右半圆的玻璃岛，和客户端一致 */
+html[data-ui="apple"][data-theme] .topbar {
+  margin: 8px 10px 0 !important;
+  padding: 8px 14px !important;
+  border-radius: 9999px !important;
+  border: 1px solid var(--lg-edge) !important;
+  background: var(--lg-glass) !important;
+  background-image: linear-gradient(178deg, rgba(255, 255, 255, .44) 0%, rgba(255, 255, 255, .05) 44%, rgba(255, 255, 255, 0) 62%) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(190%) brightness(1.06) !important;
+  backdrop-filter: blur(30px) saturate(190%) brightness(1.06) !important;
+  box-shadow:
+    0 10px 26px rgba(16, 18, 24, .14),
+    inset 0 1px 0 rgba(255, 255, 255, .94),
+    inset 0 -1px 0 rgba(15, 18, 24, .10) !important;
+  position: relative;
+  overflow: hidden;
+}
+html[data-ui="apple"][data-theme] .topbar::before {
+  content: "";
+  position: absolute; left: 8%; right: 8%; top: 1.5px; height: 1px;
+  background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.95) 18%, rgba(255,255,255,.5) 52%, rgba(255,255,255,.95) 84%, rgba(255,255,255,0));
+  pointer-events: none;
+}
+html[data-ui="apple"][data-theme="night"] .topbar,
+html[data-ui="apple"][data-theme="dark"] .topbar {
+  background: rgba(28, 28, 32, .62) !important;
+  border-color: rgba(255, 255, 255, .16) !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .26) !important;
+}
+html[data-ui="apple"][data-theme] .topbar h1,
+html[data-ui="apple"][data-theme] .topbar .who b { color: var(--ap-ink) !important; }
+/* 顶栏胶囊后给内容让出间距 */
+html[data-ui="apple"][data-theme] .tabpage { padding-top: 4px; }

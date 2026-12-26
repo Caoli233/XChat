@@ -1,0 +1,101 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.xingxing.chat'
+    compileSdk 33
+
+    defaultConfig {
+        applicationId 'com.xingxing.chat'
+        minSdk 23
+        targetSdk 33
+        versionCode 142
+        versionName '4.19.6'
+    }
+
+    flavorDimensions 'edition'
+    productFlavors {
+        /** XChat 客户端：唯一客户端包，服务器写死，不带任何管理入口 */
+        friend {
+            dimension 'edition'
+            buildConfigField 'boolean', 'FRIEND_BUILD', 'true'
+            buildConfigField 'boolean', 'ADMIN_BUILD', 'false'
+            buildConfigField 'String', 'UPDATE_PATH', '"/app/xchat-latest.apk"'
+            buildConfigField 'String', 'DEFAULT_SERVER_URL', "\"${System.getenv('XCHAT_SERVER_URL') ?: ''}\""
+        }
+        /** 管理端：独立的 ADM 应用，只开管理控制台，不带聊天界面 */
+        adm {
+            dimension 'edition'
+            applicationId 'com.xingxing.adm'
+            buildConfigField 'boolean', 'FRIEND_BUILD', 'false'
+            buildConfigField 'boolean', 'ADMIN_BUILD', 'true'
+            buildConfigField 'String', 'UPDATE_PATH', '"/app/adm-latest.apk"'
+            buildConfigField 'String', 'DEFAULT_SERVER_URL', "\"${System.getenv('XCHAT_SERVER_URL') ?: ''}\""
+        }
+    }
+
+    // 管理端 ADM 走自己独立的版本线，跟 XChat 客户端的 4.x 完全分开
+    def admVersionName = '1.0.5'
+    def admVersionCode = 6
+    applicationVariants.all { variant ->
+        if (variant.flavorName == 'adm') {
+            variant.outputs.each { output ->
+                output.versionCodeOverride = admVersionCode
+                output.versionNameOverride = admVersionName
+            }
+        }
+    }
+
+    signingConfigs {
+        // 开源版不内置签名证书。需要签 release 时通过环境变量提供自己的 keystore；
+        // 没有配置时 release 会回退到 debug 签名，方便本地直接编译。
+        release {
+            def ks = System.getenv('XCHAT_KEYSTORE')
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('XCHAT_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('XCHAT_KEY_ALIAS')
+                keyPassword System.getenv('XCHAT_KEY_PASSWORD')
+                enableV1Signing true
+                enableV2Signing true
+                enableV3Signing true
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            debuggable true
+        }
+        release {
+            debuggable false
+            signingConfig System.getenv('XCHAT_KEYSTORE') ? signingConfigs.release : signingConfigs.debug
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+
+    def bundleBigAssets = project.hasProperty('bundleAssets') ? (project.property('bundleAssets').toString() == 'true') : true
+
+    sourceSets {
+        main {
+            assets.srcDirs = bundleBigAssets ? ['../../web', 'src/main/assets'] : ['../../web']
+            assets.exclude 'app/**'
+            // *.src.js 只是前端源码，打进包白占体积
+        }
+        // 管理端不打包网页资源，页面直接从线上拉
+        adm {
+            assets.srcDirs = []
+        }
+    }
+
+    lint {
+        abortOnError true
+    }
+}

@@ -1,0 +1,19 @@
+name = "xchat-bot"
+main = "bot.js"
+compatibility_date = "2025-01-01"
+
+[ai]
+binding = "AI"
+
+[triggers]
+crons = ["* * * * *"]
+
+[vars]
+BOT_ID = "1"                       # 改成你数据库里机器人账号的用户 ID
+KICK_SECRET = "change-me-to-a-random-secret"
+
+# 与主站使用同一个 D1
+[[d1_databases]]
+binding = "DB"
+database_name = "xchat-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"

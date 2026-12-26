@@ -1,0 +1,15 @@
+name = "xchat-server"
+main = "src/worker.js"
+compatibility_date = "2025-01-01"
+
+# 邀请码留空时由后台「邀请码」设置决定；MAX_USERS=0 表示不限制人数
+[vars]
+INVITE_CODE = ""
+MAX_USERS = "0"
+AUTO_FRIEND = "false"
+
+# 在 Cloudflare 控制台创建 D1 后，把 database_id 替换成你自己的
+[[d1_databases]]
+binding = "DB"
+database_name = "xchat-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"

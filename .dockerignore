@@ -1,0 +1,13 @@
+node_modules
+data
+.git
+android
+*.apk
+*.zip
+.env
+.env.*
+!.env.example
+!.env.deploy.example
+.DS_Store
+README.md
+部署指南.md

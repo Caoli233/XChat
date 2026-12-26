@@ -1,0 +1,6 @@
+name = "xchat-relay"
+main = "relay.js"
+compatibility_date = "2025-01-01"
+
+[vars]
+UPSTREAM = "https://chat.example.com"
